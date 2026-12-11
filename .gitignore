@@ -1,0 +1,23 @@
+node_modules
+dist
+.firebase
+firebase-debug.log
+.DS_Store
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+scripts/sheets-sync/Config.js
+scripts/sheets-sync/.clasp.json
+.clasprc.json
+*.pem
+*.key
+*service-account*.json
+
+# Local tool state
+supabase/.temp
+.claude/settings.local.json
+
+# Character artwork, not used by the site
+promoat
