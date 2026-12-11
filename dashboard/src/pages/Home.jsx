@@ -14,7 +14,7 @@ const METRICS = [
 
 function metricSeries(m, set, range) {
   if (m.apps) return series(set.apps, range, (a) => a.created_at)
-  if (m.money) return series(set.apps.filter((a) => a.status === 'coming'), range, (a) => a.confirmedAt, (a) => a.seatPrice)
+  if (m.money) return series(set.people.filter((a) => a.status === 'coming'), range, (a) => a.confirmedAt, (a) => a.seatPrice)
   if (m.uniq) {
     const seen = new Set()
     return series(set.visits, range, (v) => v.t, (v) => (seen.has(v.visitor_id) ? 0 : (seen.add(v.visitor_id), 1)))
@@ -44,7 +44,7 @@ export default function Home({ ctx, go }) {
   const earlyLeft = Math.max(0, OFFER.earlySeats - coming)
 
   const activity = useMemo(() => {
-    const a = all.apps.map((x) => ({ t: new Date(x.created_at).getTime(), kind: 'app', text: `${x.full_name} applied`, sub: [x.job_title, x.company].filter(Boolean).join(' · ') }))
+    const a = all.apps.map((x) => ({ t: new Date(x.created_at).getTime(), kind: 'app', text: `${x.full_name} ${x.manual ? 'was added by hand' : 'applied'}`, sub: [x.job_title, x.company].filter(Boolean).join(' · ') }))
     const v = all.visits.slice(-40).map((x) => ({
       t: x.t, kind: x.form_submitted ? 'app' : x.apply_clicked ? 'apply' : 'visit',
       text: `${x.returning ? 'Returning' : 'New'} visitor from ${x.source}`,

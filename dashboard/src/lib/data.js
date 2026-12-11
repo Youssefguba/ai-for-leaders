@@ -37,12 +37,16 @@ export async function loadAll() {
   return { visits: visits.filter((v) => !v.is_bot).map(enrich), apps: priceSeats(apps) }
 }
 
-// What each confirmed person actually pays: the seat price minus their promo code.
+// What a person pays: the fee typed in by hand, or else the seat price minus their promo code.
+export const autoFee = (a) => discountedPrice(OFFER.seatPrice, appliedPromo(a))
+export const feeOf = (a) => (a.fee == null ? autoFee(a) : Number(a.fee))
+
+// Adds `seatPrice` (income) and `confirmedAt` to everyone confirmed.
 export function priceSeats(apps) {
   const at = (a) => a.updated_at || a.created_at
   return apps.map((a) => {
     if (a.status !== 'coming') return { ...a, seatPrice: undefined, confirmedAt: undefined }
-    return { ...a, seatPrice: discountedPrice(OFFER.seatPrice, appliedPromo(a)), confirmedAt: at(a) }
+    return { ...a, seatPrice: feeOf(a), confirmedAt: at(a) }
   })
 }
 

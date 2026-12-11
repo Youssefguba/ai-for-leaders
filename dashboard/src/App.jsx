@@ -116,6 +116,7 @@ function Shell({ session }) {
 
   const go = (page, sub) => { location.hash = `/${page}${sub ? `/${sub}` : ''}` }
   const updateApp = useCallback((row) => setData((d) => ({ ...d, apps: priceSeats(d.apps.map((a) => (a.id === row.id ? { ...a, ...row } : a))) })), [])
+  const addApp = useCallback((row) => setData((d) => ({ ...d, apps: priceSeats([...d.apps, row]) })), [])
 
   const ctx = useMemo(() => {
     if (!data) return null
@@ -123,11 +124,14 @@ function Shell({ session }) {
     const range = resolveRange(preset, first)
     const pick = (r) => {
       const visits = data.visits.filter((v) => inRange(v.t, r))
-      const apps = data.apps.filter((a) => inRange(a.created_at, r))
-      return { visits, apps, summary: summarize(visits, apps) }
+      // `apps` = applied through the site, so conversion numbers ignore people added by hand.
+      // `people` = everyone, for income.
+      const people = data.apps.filter((a) => inRange(a.created_at, r))
+      const apps = people.filter((a) => !a.manual)
+      return { visits, apps, people, summary: { ...summarize(visits, apps), revenue: people.reduce((s, a) => s + (a.seatPrice ?? 0), 0) } }
     }
-    return { all: data, range, compare: compare && preset !== 'all', cur: pick(range), prev: pick(range.prev), updateApp }
-  }, [data, preset, compare, updateApp])
+    return { all: data, range, compare: compare && preset !== 'all', cur: pick(range), prev: pick(range.prev), updateApp, addApp }
+  }, [data, preset, compare, updateApp, addApp])
 
   const Page = { home: Home, registrations: Registrations, 'promo-codes': PromoCodes, analytics: Analytics, marketing: Marketing, reports: Reports }[route.page]
   const showRange = !['registrations', 'promo-codes'].includes(route.page)
