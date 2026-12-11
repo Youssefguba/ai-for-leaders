@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageHead } from '../components/ui.jsx'
 import { download, toCsv } from '../lib/data.js'
+import { PROMO_NOTES, PromoResult } from './promo-admin-panel.jsx'
+import { appliedPromo, discountLabel } from '../../../src/lib/promo-codes.js'
 import { supabase, STATUSES, statusLabel, label } from '../supabase.js'
 
 const CSV_COLS = [
@@ -9,6 +11,8 @@ const CSV_COLS = [
   { key: 'ai_experience', label: 'AI use', csv: (r) => label('ai_experience', r.ai_experience) }, { key: 'source', label: 'Heard from', csv: (r) => label('source', r.source) },
   { key: 'pain_point', label: 'Task to hand to AI' }, { key: 'notes', label: 'Comment' },
   { key: 'payment_proof', label: 'Payment proof', csv: (r) => (r.payment_proof ? 'Yes' : 'No') },
+  { key: 'promo_code', label: 'Promo code' },
+  { key: 'promo_status', label: 'Promo result', csv: (r) => (!r.promo_code ? '' : appliedPromo(r) ? discountLabel(appliedPromo(r)) : `Refused: ${PROMO_NOTES[r.promo_note] ?? 'not valid'}`) },
 ]
 
 // ---------------------------------------------------------------- Dashboard
@@ -33,7 +37,7 @@ export default function Registrations({ ctx }) {
     return rows.filter(
       (r) =>
         (filter === 'all' || r.status === filter) &&
-        (!q || [r.full_name, r.email, r.phone, r.company, r.job_title].some((v) => v?.toLowerCase().includes(q))),
+        (!q || [r.full_name, r.email, r.phone, r.company, r.job_title, r.promo_code].some((v) => v?.toLowerCase().includes(q))),
     )
   }, [rows, filter, query])
 
@@ -79,6 +83,7 @@ export default function Registrations({ ctx }) {
                 <td dir="auto">
                   <span className="strong">{r.full_name}</span>
                   <span className="show-sm mono muted small">{r.phone}</span>
+                  {r.promo_status === 'invalid' && <span className="show-sm small promo-bad">⚠ {r.promo_code} refused</span>}
                 </td>
                 <td className="mono hide-sm">{r.phone}</td>
                 <td className="hide-sm">{r.email}</td>
@@ -88,6 +93,11 @@ export default function Registrations({ ctx }) {
                 <td className="hide-md muted">{fmtDate(r.created_at)}</td>
                 <td className="hide-sm">
                   {r.payment_proof ? <span className="proof-yes">✓ Receipt</span> : <span className="muted">—</span>}
+                  {r.promo_code && (
+                    <span className={`promo-desc small ${r.promo_status === 'invalid' ? 'promo-bad' : 'muted'}`}>
+                      {r.promo_status === 'invalid' ? `⚠ ${r.promo_code} refused` : r.promo_code}
+                    </span>
+                  )}
                 </td>
                 <td>
                   <span className="pill" data-status={r.status}>{statusLabel(r.status)}</span>
@@ -228,6 +238,13 @@ function PersonModal({ row, onClose, onSaved }) {
         <div className="modal-body">
           <h3>Payment receipt</h3>
           <PaymentProof path={row.payment_proof} />
+
+          {row.promo_code && (
+            <>
+              <h3>Promo code</h3>
+              <PromoResult app={row} />
+            </>
+          )}
 
           <h3>Status</h3>
           <div className="seg">

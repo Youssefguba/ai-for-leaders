@@ -69,5 +69,31 @@ export function demoData() {
   visits.sort((a, b) => new Date(a.started_at) - new Date(b.started_at))
   // A couple of people on the site right now.
   visits.at(-1).last_seen_at = new Date().toISOString()
+  // Promo codes on some applications, filled in the way the database trigger does it.
+  apps.forEach((a, i) => {
+    if (i % 4 === 1) Object.assign(a, { promo_code: 'FRIENDS20', promo_code_id: 'demo-1', promo_status: 'applied', promo_discount_type: 'percent', promo_discount_value: 20 })
+    if (i % 9 === 4) Object.assign(a, { promo_code: 'EARLY1000', promo_code_id: 'demo-2', promo_status: 'invalid', promo_note: 'expired' })
+  })
+  demoApps = apps
   return { visits, apps }
+}
+
+// In-memory stand-in for the promo_codes table and the promo_code_stats view.
+let demoApps = []
+const daysFromNow = (d) => new Date(Date.now() + d * 864e5).toISOString()
+let demoCodes = [
+  { id: 'demo-1', code: 'FRIENDS20', description: 'Friends and past clients', discount_type: 'percent', discount_value: 20, is_active: true, starts_at: null, expires_at: daysFromNow(14), max_uses: 100 },
+  { id: 'demo-2', code: 'EARLY1000', description: null, discount_type: 'fixed', discount_value: 1000, is_active: true, starts_at: daysFromNow(-30), expires_at: daysFromNow(-2), max_uses: null },
+  { id: 'demo-3', code: 'SPEAKER', description: 'Free seat for speakers', discount_type: 'percent', discount_value: 100, is_active: false, starts_at: null, expires_at: null, max_uses: 2 },
+]
+export const demoPromo = {
+  list: () => demoCodes.map((c) => {
+    const mine = demoApps.filter((a) => a.promo_code_id === c.id)
+    const uses = mine.filter((a) => a.promo_status === 'applied' && a.status !== 'rejected').length
+    const state = !c.is_active ? 'inactive' : c.starts_at && new Date(c.starts_at) > new Date() ? 'scheduled' : c.expires_at && new Date(c.expires_at) <= new Date() ? 'expired' : c.max_uses && uses >= c.max_uses ? 'used_up' : 'live'
+    return { ...c, uses, invalid_attempts: mine.filter((a) => a.promo_status === 'invalid').length, state }
+  }),
+  create: (f) => { demoCodes = [{ id: id(), ...f }, ...demoCodes] },
+  update: (cid, f) => { demoCodes = demoCodes.map((c) => (c.id === cid ? { ...c, ...f } : c)) },
+  remove: (cid) => { demoCodes = demoCodes.filter((c) => c.id !== cid) },
 }

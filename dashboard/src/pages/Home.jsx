@@ -39,6 +39,7 @@ export default function Home({ ctx, go }) {
   const ctas = useMemo(() => countBy(cur.visits.filter((v) => v.first_apply_source), (v) => v.first_apply_source), [cur.visits])
 
   const coming = all.apps.filter((a) => a.status === 'coming').length
+  const confirmedRevenue = all.apps.reduce((s, a) => s + (a.seatPrice ?? 0), 0)
   const pipeline = all.apps.filter((a) => a.status === 'called' || a.status === 'not_called').length
   const earlyLeft = Math.max(0, OFFER.earlySeats - coming)
 
@@ -94,8 +95,8 @@ export default function Home({ ctx, go }) {
               <div><dt>Confirmed</dt><dd>{coming} / {OFFER.seats}</dd></div>
               <div><dt>Early-bird left</dt><dd>{earlyLeft}</dd></div>
               <div><dt>In pipeline</dt><dd>{pipeline}</dd></div>
-              <div><dt>Revenue confirmed</dt><dd>{fmtMoney(revenueFor(coming))}</dd></div>
-              <div className="wide"><dt>Revenue if every seat sells</dt><dd className="muted">{fmtMoney(revenueFor(OFFER.seats))}</dd></div>
+              <div><dt>Revenue confirmed</dt><dd>{fmtMoney(confirmedRevenue)}</dd></div>
+              <div className="wide"><dt>Revenue if every seat sells</dt><dd className="muted">{fmtMoney(confirmedRevenue + revenueFor(OFFER.seats) - revenueFor(Math.min(coming, OFFER.seats)))}</dd></div>
             </dl>
           </div>
         </Card>

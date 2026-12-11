@@ -215,7 +215,8 @@ export const T = {
       sub: 'It takes about 2 minutes. I read every application myself and reply on WhatsApp.',
       back: 'Back to the workshop', optional: 'Optional', pageTitle: 'Apply · AI for Leaders Workshop',
       summary: { price: 'Price', dates: 'Dates', place: 'Location', refund: 'Refund', refundText: 'Full refund up to 48 hours before the start, or if you attend and don’t benefit.', refundLink: 'Read the policy' },
-      groups: { you: 'About you', work: 'Your work', ai: 'You and AI', more: 'Almost done', pay: 'Pay and attach the receipt' },
+      groups: { you: 'About you', work: 'Your work', ai: 'You and AI', more: 'Almost done', pay: 'Pay and attach the receipt', payFree: 'Payment' },
+      promo: { label: 'Promo code', ph: 'CODE', apply: 'Apply', checking: 'Checking…', remove: 'Remove', newPrice: 'New price:', amount: (n) => `${n} EGP`, free: 'Your code covers the full price. There’s nothing to pay and no screenshot to attach.' },
       pay: {
         intro: (amount) => `Send ${amount} EGP with InstaPay, then attach a screenshot of the successful transfer.`,
         open: 'Pay with InstaPay', user: 'InstaPay address', copy: 'Copy', copied: 'Copied',
@@ -239,6 +240,7 @@ export const T = {
       done: {
         badge: 'RECEIVED', title: (n) => `Thanks, ${n}!`,
         body: 'Your application and payment receipt are in. I’ll check the transfer and reach out on WhatsApp soon to confirm your seat.',
+        bodyFree: 'Your application is in, and your code covers the full price. I’ll reach out on WhatsApp soon to confirm your seat.',
         cta: 'Back to the workshop',
       },
     },
@@ -396,7 +398,8 @@ export const T = {
       badge: 'التقديم', title: 'قدّم على مقعد',
       back: 'ارجع لصفحة الورشة', optional: 'اختياري', pageTitle: 'التقديم · ورشة AI for Leaders',
       summary: { price: 'السعر', dates: 'المواعيد', place: 'المكان', refund: 'الاسترداد', refundText: 'استرداد كامل لحد 48 ساعة قبل البداية، أو لو حضرت وما استفدتش.', refundLink: 'اقرا السياسة' },
-      groups: { you: 'عنك', work: 'شغلك', ai: 'انت والـ AI', more: 'خلاص قربنا', pay: 'ادفع وارفع صورة التحويل' },
+      groups: { you: 'عنك', work: 'شغلك', ai: 'انت والـ AI', more: 'خلاص قربنا', pay: 'ادفع وارفع صورة التحويل', payFree: 'الدفع' },
+      promo: { label: 'كود الخصم', ph: 'CODE', apply: 'تطبيق', checking: 'بنتأكد…', remove: 'شيل', newPrice: 'السعر الجديد:', amount: (n) => `${n} جنيه`, free: 'الكود بتاعك مغطي السعر كله. مش محتاج تدفع حاجة ولا ترفع صورة تحويل.' },
       pay: {
         intro: (amount) => `حوّل ${amount} جنيه على InstaPay، وبعدين ارفع سكرين شوت للتحويل الناجح.`,
         open: 'ادفع بـ InstaPay', user: 'عنوان InstaPay', copy: 'نسخ', copied: 'اتنسخ',
@@ -420,6 +423,7 @@ export const T = {
       done: {
         badge: 'وصلني', title: (n) => `شكرًا يا ${n}!`,
         body: 'طلبك وصورة التحويل وصلوني. هراجع التحويل وهكلمك على واتساب قريب عشان نأكد مقعدك.',
+        bodyFree: 'طلبك وصلني، والكود بتاعك مغطي السعر كله. هكلمك على واتساب قريب عشان نأكد مقعدك.',
         cta: 'ارجع لصفحة الورشة',
       },
     },

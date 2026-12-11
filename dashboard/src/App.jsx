@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase.js'
-import { DEMO, PRESETS, fmtRange, inRange, loadAll, resolveRange, summarize } from './lib/data.js'
+import { DEMO, PRESETS, fmtRange, inRange, loadAll, priceSeats, resolveRange, summarize } from './lib/data.js'
 import Home from './pages/Home.jsx'
 import Analytics from './pages/Analytics.jsx'
 import Marketing from './pages/Marketing.jsx'
 import Reports from './pages/Reports.jsx'
 import Registrations from './pages/Registrations.jsx'
+import PromoCodes from './pages/promo-admin-panel.jsx'
 
 export default function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
@@ -67,6 +68,7 @@ function Login() {
 const NAV = [
   { id: 'home', label: 'Home', icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
   { id: 'registrations', label: 'Registrations', icon: 'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0M12 3a4 4 0 1 1 0 8' },
+  { id: 'promo-codes', label: 'Promo codes', icon: 'M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.5 7.5h.01' },
   { id: 'analytics', label: 'Analytics', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { id: 'marketing', label: 'Marketing', icon: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14' },
   { id: 'reports', label: 'Reports', icon: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8' },
@@ -113,7 +115,7 @@ function Shell({ session }) {
   useEffect(() => { localStorage.setItem('dash-compare', compare ? '1' : '0') }, [compare])
 
   const go = (page, sub) => { location.hash = `/${page}${sub ? `/${sub}` : ''}` }
-  const updateApp = useCallback((row) => setData((d) => ({ ...d, apps: d.apps.map((a) => (a.id === row.id ? { ...a, ...row } : a)) })), [])
+  const updateApp = useCallback((row) => setData((d) => ({ ...d, apps: priceSeats(d.apps.map((a) => (a.id === row.id ? { ...a, ...row } : a))) })), [])
 
   const ctx = useMemo(() => {
     if (!data) return null
@@ -127,8 +129,8 @@ function Shell({ session }) {
     return { all: data, range, compare: compare && preset !== 'all', cur: pick(range), prev: pick(range.prev), updateApp }
   }, [data, preset, compare, updateApp])
 
-  const Page = { home: Home, registrations: Registrations, analytics: Analytics, marketing: Marketing, reports: Reports }[route.page]
-  const showRange = route.page !== 'registrations'
+  const Page = { home: Home, registrations: Registrations, 'promo-codes': PromoCodes, analytics: Analytics, marketing: Marketing, reports: Reports }[route.page]
+  const showRange = !['registrations', 'promo-codes'].includes(route.page)
 
   return (
     <div className="shell">

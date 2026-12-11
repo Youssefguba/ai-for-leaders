@@ -905,3 +905,18 @@ img.quote__avatar { object-fit: cover; }
 .pay__preview-meta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .pay__preview-name { font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pay__preview-actions { display: flex; gap: 8px; }
+
+/* Promo code (payment step) */
+.promo__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.promo__row input { flex: 1 1 180px; width: auto; min-width: 0; text-transform: uppercase; }
+.promo__row input::placeholder { text-transform: none; }
+.promo__apply { border: 1px solid var(--ghost-bd); background: transparent; color: var(--ink); }
+.promo__apply:hover:not(:disabled) { border-color: var(--gold); }
+.promo__apply:disabled { opacity: 0.5; cursor: default; }
+.promo--on { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--gold); background: var(--glow); }
+.promo__check { display: inline-flex; color: var(--accent); }
+.promo__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
+.promo__code { font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.promo__price { font-size: 14px; color: var(--muted); }
+.promo__price b { color: var(--ink); }
+.form-summary__promo { color: var(--ink); overflow-wrap: anywhere; }

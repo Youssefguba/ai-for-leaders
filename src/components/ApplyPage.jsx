@@ -4,6 +4,8 @@ import { ArrowUpRight, Check } from './Icons.jsx'
 import { submitApplication, uploadPaymentProof, PROOF_TYPES, PROOF_MAX_BYTES } from '../lib/applications.js'
 import { getVisitId, markFormSubmitted } from '../lib/tracker.js'
 import { WORKSHOP } from '../data/content.js'
+import { discountedPrice, discountLabel, forgetPromoCode } from '../lib/promo-codes.js'
+import PromoField, { usePromo } from './promo-field.jsx'
 
 const EMPTY = {
   full_name: '', phone: '', email: '', job_title: '', company: '',
@@ -17,14 +19,15 @@ const GROUPS = [
   { key: 'ai', fields: [{ name: 'ai_experience', choice: true }, { name: 'pain_point', area: true }] },
   { key: 'more', fields: [{ name: 'source', choice: true, optional: true }] },
 ]
-const ORDER = [...GROUPS.flatMap((g) => g.fields.map((f) => f.name)), 'payment_proof']
+const ORDER = [...GROUPS.flatMap((g) => g.fields.map((f) => f.name)), 'promo_code', 'payment_proof']
 
 // Arabic-Indic and Persian digits -> 0-9, so ٠١٠... phone numbers are accepted.
 const toLatinDigits = (s) => s.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 0xf))
 
-function validate(v, e, proof) {
+function validate(v, e, proof, free) {
   const err = {}
-  if (!proof) err.payment_proof = e.proof
+  if (free) { /* nothing to pay, so no receipt */ }
+  else if (!proof) err.payment_proof = e.proof
   else if (!PROOF_TYPES[proof.type]) err.payment_proof = e.proofType
   else if (proof.size > PROOF_MAX_BYTES) err.payment_proof = e.proofSize
   const need = (k, msg = e.required) => { if (!v[k].trim()) err[k] = msg }
@@ -52,8 +55,9 @@ function currentPrice() {
   return earlySeats - booked > 0 ? earlyPrice : price
 }
 
-// InstaPay link + address, then the receipt screenshot upload.
-function PaymentGroup({ f, n, proof, error, onPick }) {
+// Promo code, InstaPay link + address, then the receipt screenshot upload.
+// When a code brings the total to 0 there is nothing to pay or attach.
+function PaymentGroup({ f, n, lang, promo, price, total, proof, error, onPick }) {
   const p = f.pay
   const [copied, setCopied] = useState(false)
   const [preview, setPreview] = useState(null)
@@ -79,10 +83,12 @@ function PaymentGroup({ f, n, proof, error, onPick }) {
     <div className="form__group">
       <h2 className="form__group-title">
         <span className="card__n">0{n}</span>
-        {f.groups.pay}
+        {total === 0 ? f.groups.payFree : f.groups.pay}
       </h2>
+      <PromoField t={f} lang={lang} state={promo} price={price} total={total} />
+      {total === 0 ? <p className="pay pay__intro">{f.promo.free}</p> : (<>
       <div className="pay">
-        <p className="pay__intro">{p.intro(fmt(currentPrice()))}</p>
+        <p className="pay__intro">{p.intro(fmt(total))}</p>
         <div className="pay__row">
           <a className="btn btn--primary pay__link" href={WORKSHOP.instapayUrl} target="_blank" rel="noopener noreferrer">
             {p.open} <ArrowUpRight size={16} />
@@ -132,12 +138,13 @@ function PaymentGroup({ f, n, proof, error, onPick }) {
         <span className="field__hint" id={`${id}-hint`}>{p.hint}</span>
         {error && <span className="field__err" id={`${id}-err`}>{error}</span>}
       </div>
+      </>)}
     </div>
   )
 }
 
 // Price, dates, location and refund at a glance, so applicants know what they're applying for.
-function WorkshopSummary({ t }) {
+function WorkshopSummary({ t, lang, promo, listPrice, total }) {
   const s = t.form.summary
   const d = t.details
   const { seats, booked: rawBooked, earlySeats, price, earlyPrice, mapUrl } = WORKSHOP
@@ -152,11 +159,16 @@ function WorkshopSummary({ t }) {
         <dt>{s.price}</dt>
         <dd>
           <span className="form-summary__price">
-            {fmt(isEarly ? earlyPrice : price)} <span className="details__cur">{d.currency}</span>
+            {fmt(total)} <span className="details__cur">{d.currency}</span>
           </span>
           {isEarly && (
             <span className="form-summary__sub">
               {d.early(earlySeats)} · {d.instead} <s>{fmt(price)}</s>
+            </span>
+          )}
+          {promo && (
+            <span className="form-summary__sub form-summary__promo">
+              <bdi dir="ltr">{promo.code}</bdi> · {discountLabel(promo, lang)} · {d.instead} <s>{fmt(listPrice)}</s>
             </span>
           )}
         </dd>
@@ -195,6 +207,10 @@ export default function ApplyPage({ t, lang }) {
   const f = t.form
   const [values, setValues] = useState(EMPTY)
   const [proof, setProof] = useState(null)
+  const promo = usePromo()
+  const price = currentPrice()
+  const total = discountedPrice(price, promo.promo)
+  const free = total === 0
   const [errors, setErrors] = useState({})
   const [state, setState] = useState('idle') // idle | sending | failed | done
   const [submittedName, setSubmittedName] = useState('')
@@ -213,7 +229,12 @@ export default function ApplyPage({ t, lang }) {
   const onSubmit = async (ev) => {
     ev.preventDefault()
     if (state === 'sending') return
-    const err = validate(values, f.errors, proof)
+    const err = validate(values, f.errors, proof, free)
+    // A code that was typed but isn't applied would be a surprise either way: ask first.
+    if (promo.code.trim() && !promo.promo) {
+      err.promo_code = true
+      if (!promo.reason) promo.setReason('pending')
+    }
     setErrors(err)
     const first = ORDER.find((k) => err[k])
     if (first) {
@@ -230,7 +251,15 @@ export default function ApplyPage({ t, lang }) {
     setState('sending')
     const clean = (s) => s.trim()
     try {
-      const payment_proof = await uploadPaymentProof(proof)
+      // Free seat: no receipt to fall back on, so make sure the code still works right now.
+      if (free) {
+        const still = await promo.apply()
+        if (!still || discountedPrice(price, still) > 0) {
+          setState('idle')
+          return
+        }
+      }
+      const payment_proof = free ? null : await uploadPaymentProof(proof)
       await submitApplication({
         full_name: clean(values.full_name),
         phone: toLatinDigits(values.phone).trim(),
@@ -243,8 +272,10 @@ export default function ApplyPage({ t, lang }) {
         lang,
         visit_id: getVisitId(),
         payment_proof,
+        promo_code: promo.promo?.code ?? null,
       })
       markFormSubmitted()
+      forgetPromoCode()
       setSubmittedName(clean(values.full_name).split(/\s+/)[0])
       setState('done')
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -263,7 +294,7 @@ export default function ApplyPage({ t, lang }) {
             <span className="form-done__icon"><Check size={28} /></span>
             <Badge>{f.done.badge}</Badge>
             <h1 className="sec-title">{f.done.title(submittedName || '')}</h1>
-            <p className="lead">{f.done.body}</p>
+            <p className="lead">{free ? f.done.bodyFree : f.done.body}</p>
             <a className="btn btn--primary" href="/">{f.done.cta}</a>
           </div>
         </div>
@@ -346,7 +377,7 @@ export default function ApplyPage({ t, lang }) {
           {f.sub && <p className="lead">{f.sub}</p>}
         </div>
 
-        <WorkshopSummary t={t} />
+        <WorkshopSummary t={t} lang={lang} promo={promo.promo} listPrice={price} total={total} />
 
         <form ref={formRef} className="card form" onSubmit={onSubmit} noValidate>
           {GROUPS.map((g, i) => (
@@ -362,6 +393,10 @@ export default function ApplyPage({ t, lang }) {
           <PaymentGroup
             f={f}
             n={GROUPS.length + 1}
+            lang={lang}
+            promo={promo}
+            price={price}
+            total={total}
             proof={proof}
             error={errors.payment_proof}
             onPick={(file) => {

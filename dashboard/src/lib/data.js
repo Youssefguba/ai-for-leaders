@@ -4,6 +4,7 @@
 // `applications` (the /apply form).
 
 import { supabase } from '../supabase.js'
+import { appliedPromo, discountedPrice } from '../../../src/lib/promo-codes.js'
 
 // Workshop offer, copied from the site's src/data/content.js (`seats`, `earlySeats`, prices).
 export const OFFER = { seats: 30, earlySeats: 10, price: 8000, earlyPrice: 5000, currency: 'EGP' }
@@ -31,10 +32,23 @@ export async function loadAll() {
   const [visits, apps] = DEMO
     ? await import('./demo.js').then((m) => { const d = m.demoData(); return [d.visits, d.apps] })
     : await Promise.all([fetchAll('visits', VISIT_COLS, 'started_at'), fetchAll('applications', '*', 'created_at')])
-  // Price each confirmed seat by the order it was confirmed in (early-bird first).
-  const confirmed = apps.filter((a) => a.status === 'coming').sort((a, b) => new Date(a.updated_at || a.created_at) - new Date(b.updated_at || b.created_at))
-  confirmed.forEach((a, i) => { a.seatPrice = i < OFFER.earlySeats ? OFFER.earlyPrice : OFFER.price; a.confirmedAt = a.updated_at || a.created_at })
-  return { visits: visits.filter((v) => !v.is_bot).map(enrich), apps }
+  return { visits: visits.filter((v) => !v.is_bot).map(enrich), apps: priceSeats(apps) }
+}
+
+// Price before any promo code for the n-th seat (0-based).
+export const listPriceAt = (n) => (n < OFFER.earlySeats ? OFFER.earlyPrice : OFFER.price)
+
+// Price each confirmed seat by the order it was confirmed in (early-bird first), then take off
+// the person's promo code. `listPrice` = before the code, `seatPrice` = what they actually pay.
+export function priceSeats(apps) {
+  const at = (a) => a.updated_at || a.created_at
+  const confirmed = apps.filter((a) => a.status === 'coming').sort((a, b) => new Date(at(a)) - new Date(at(b)))
+  const seat = new Map(confirmed.map((a, i) => [a.id, i]))
+  return apps.map((a) => {
+    if (!seat.has(a.id)) return { ...a, listPrice: undefined, seatPrice: undefined, confirmedAt: undefined }
+    const listPrice = listPriceAt(seat.get(a.id))
+    return { ...a, listPrice, seatPrice: discountedPrice(listPrice, appliedPromo(a)), confirmedAt: at(a) }
+  })
 }
 
 // ---------------------------------------------------------------- Dates
@@ -184,7 +198,7 @@ export function summarize(visits, apps) {
   }
 }
 
-// Early-bird price for the first `earlySeats` confirmed people, regular price after.
+// List-price value of the first n seats (no promo codes): early-bird first, regular price after.
 export function revenueFor(n) {
   const early = Math.min(n, OFFER.earlySeats)
   return early * OFFER.earlyPrice + Math.max(0, n - early) * OFFER.price

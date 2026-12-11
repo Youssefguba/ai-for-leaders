@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { BarList, LineChart } from '../components/charts.jsx'
 import { Card, DataTable, PageHead } from '../components/ui.jsx'
-import { OFFER, breakdown, countBy, dayKey, fmtAxisDate, fmtDur, fmtInt, fmtMoney, fmtPct, pct, sectionLabel, sectionStats, series } from '../lib/data.js'
+import { OFFER, breakdown, countBy, dayKey, fmtAxisDate, fmtDur, fmtInt, fmtMoney, fmtPct, listPriceAt, pct, sectionLabel, sectionStats, series } from '../lib/data.js'
+import { appliedPromo, discountLabel, discountedPrice } from '../../../src/lib/promo-codes.js'
 import { STATUSES, label as answerLabel, statusLabel } from '../supabase.js'
 import { ATTRIBUTION_COLUMNS } from './Marketing.jsx'
 import { Meter, cap } from './Analytics.jsx'
@@ -168,13 +169,13 @@ export const REPORTS = [
     id: 'seats-revenue', category: 'Sales', title: 'Seats & revenue', desc: 'Confirmed seats, early-bird usage and revenue',
     build: ({ all }) => {
       const confirmed = all.apps.filter((a) => a.status === 'coming').sort((a, b) => new Date(a.confirmedAt) - new Date(b.confirmedAt))
-      const rows = confirmed.map((a, i) => ({ key: a.id, n: i + 1, name: a.full_name, company: a.company, at: a.confirmedAt, tier: a.seatPrice === OFFER.earlyPrice ? 'Early-bird' : 'Regular', price: a.seatPrice, total: confirmed.slice(0, i + 1).reduce((s, x) => s + x.seatPrice, 0) }))
+      const rows = confirmed.map((a, i) => ({ key: a.id, n: i + 1, name: a.full_name, company: a.company, at: a.confirmedAt, tier: a.listPrice === OFFER.earlyPrice ? 'Early-bird' : 'Regular', promo: appliedPromo(a) ? `${a.promo_code} (${discountLabel(appliedPromo(a))})` : '—', price: a.seatPrice, total: confirmed.slice(0, i + 1).reduce((s, x) => s + x.seatPrice, 0) }))
       return {
-        note: `${confirmed.length} of ${OFFER.seats} seats confirmed · ${fmtMoney(confirmed.reduce((s, a) => s + a.seatPrice, 0))} confirmed revenue · prices from the site (${fmtMoney(OFFER.earlyPrice)} early-bird for the first ${OFFER.earlySeats}, then ${fmtMoney(OFFER.price)}). All time, not filtered by the date range.`,
+        note: `${confirmed.length} of ${OFFER.seats} seats confirmed · ${fmtMoney(confirmed.reduce((s, a) => s + a.seatPrice, 0))} confirmed revenue · prices from the site (${fmtMoney(OFFER.earlyPrice)} early-bird for the first ${OFFER.earlySeats}, then ${fmtMoney(OFFER.price)}), minus promo codes. All time, not filtered by the date range.`,
         columns: [
           n('n', 'Seat'), { key: 'name', label: 'Name' }, { key: 'company', label: 'Company' },
           { key: 'at', label: 'Confirmed', format: (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), csv: (r) => r.at },
-          { key: 'tier', label: 'Price tier' }, { key: 'price', label: 'Price', align: 'right', format: fmtMoney }, { key: 'total', label: 'Running total', align: 'right', format: fmtMoney },
+          { key: 'tier', label: 'Price tier' }, { key: 'promo', label: 'Promo code' }, { key: 'price', label: 'Paid', align: 'right', format: fmtMoney }, { key: 'total', label: 'Running total', align: 'right', format: fmtMoney },
         ],
         rows, initialSort: { key: 'n', dir: 1 }, empty: 'No confirmed seats yet. Set an applicant to “Coming” on Registrations.',
       }
@@ -186,14 +187,15 @@ export const REPORTS = [
       const coming = all.apps.filter((a) => a.status === 'coming').length
       let seat = coming
       const rows = STATUSES.map((s) => {
-        const count = all.apps.filter((a) => a.status === s.id).length
+        const people = all.apps.filter((a) => a.status === s.id)
+        const count = people.length
         let value = 0
-        if (s.id === 'coming') value = all.apps.filter((a) => a.status === 'coming').reduce((x, a) => x + a.seatPrice, 0)
-        else if (s.id !== 'rejected') for (let i = 0; i < count && seat < OFFER.seats; i++, seat++) value += seat < OFFER.earlySeats ? OFFER.earlyPrice : OFFER.price
+        if (s.id === 'coming') value = people.reduce((x, a) => x + a.seatPrice, 0)
+        else if (s.id !== 'rejected') for (let i = 0; i < count && seat < OFFER.seats; i++, seat++) value += discountedPrice(listPriceAt(seat), appliedPromo(people[i]))
         return { key: statusLabel(s.id), count, value }
       })
       return {
-        note: 'Not-called and called applicants are valued at the price their seat would get if they confirmed next, capped at the seats left.',
+        note: 'Not-called and called applicants are valued at the price their seat would get if they confirmed next (minus their promo code), capped at the seats left.',
         columns: [{ key: 'key', label: 'Status' }, n('count', 'People'), { key: 'value', label: 'Value', align: 'right', format: fmtMoney }],
         rows, initialSort: { key: 'value', dir: -1 },
       }
