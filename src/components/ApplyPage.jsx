@@ -274,7 +274,7 @@ export default function ApplyPage({ t, lang }) {
         payment_proof,
         promo_code: promo.promo?.code ?? null,
       })
-      markFormSubmitted()
+      markFormSubmitted({ value: total, currency: 'EGP', promo_code: promo.promo?.code ?? null })
       forgetPromoCode()
       setSubmittedName(clean(values.full_name).split(/\s+/)[0])
       setState('done')

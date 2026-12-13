@@ -160,6 +160,16 @@ function send() {
   }
 }
 
+// Events for Google Tag Manager (the container is loaded in index.html).
+function pushEvent(event, params = {}) {
+  try {
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({ event, ...params })
+  } catch {
+    /* never let analytics break the page */
+  }
+}
+
 // --- What's on screen ---------------------------------------------------------
 
 // The section under the middle of the screen; other pages count as one block named after the path.
@@ -217,6 +227,7 @@ function onClick(e) {
     visit.clicks.push({ kind, label, href: a?.getAttribute('href') ?? null, section: source, page: location.pathname, at: nowIso() })
   }
   if (apply) {
+    pushEvent('apply_click', { click_source: source, click_text: label })
     visit.apply_clicked = true
     visit.apply_clicks += 1
     visit.first_apply_source ??= source
@@ -228,6 +239,7 @@ function onClick(e) {
 function onFocusIn(e) {
   if (!visit.form_started && e.target.closest?.('form')) {
     visit.form_started = true
+    pushEvent('form_start', { form_name: 'apply' })
     save()
     send()
   }
@@ -256,7 +268,14 @@ export function startTracking() {
 
 export const getVisitId = () => visit?.id ?? null
 
-export function markFormSubmitted() {
+// `lead` carries what this seat is paid at, for conversion value in Google Ads / GA4.
+export function markFormSubmitted(lead = {}) {
+  pushEvent('generate_lead', {
+    form_name: 'apply',
+    value: lead.value ?? 0,
+    currency: lead.currency ?? 'EGP',
+    promo_code: lead.promo_code ?? null,
+  })
   if (!visit) return
   visit.form_submitted = true
   save()
