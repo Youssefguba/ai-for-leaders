@@ -160,11 +160,13 @@ function send() {
   }
 }
 
-// Events for Google Tag Manager (the container is loaded in index.html).
+// Events for Google Tag Manager and Microsoft Clarity (both loaded in index.html).
+// In Clarity they show up as Smart events, so recordings can be filtered by them.
 function pushEvent(event, params = {}) {
   try {
     window.dataLayer = window.dataLayer || []
     window.dataLayer.push({ event, ...params })
+    window.clarity?.('event', event)
   } catch {
     /* never let analytics break the page */
   }
@@ -250,6 +252,8 @@ function onFocusIn(e) {
 export function startTracking() {
   if (visit || typeof window === 'undefined') return
   visit = loadVisit() ?? newVisit()
+  // Lets a Clarity recording be matched to its row in the dashboard's visits.
+  window.clarity?.('set', 'visit_id', visit.id)
   visit.pages.push({ path: location.pathname + location.hash, at: nowIso() })
   if (visit.pages.length > 50) visit.pages = visit.pages.slice(-50)
   save()
