@@ -223,7 +223,8 @@ function onClick(e) {
   const source = clickSource(el)
   const apply = isApplyLink(a)
   const kind = apply ? 'apply' : a ? (a.target === '_blank' ? 'outbound' : 'link') : el.tagName === 'SUMMARY' ? 'faq' : 'button'
-  const label = (el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+  // `data-track` gives a button a fixed label (e.g. "WhatsApp · hero") whatever its text or language.
+  const label = (el.closest('[data-track]')?.dataset.track || el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 80)
 
   if (visit.clicks.length < MAX_CLICKS) {
     visit.clicks.push({ kind, label, href: a?.getAttribute('href') ?? null, section: source, page: location.pathname, at: nowIso() })

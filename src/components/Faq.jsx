@@ -1,4 +1,5 @@
 import Badge from './Badge.jsx'
+import { whatsappLink } from '../lib/workshop-facts.js'
 
 export default function Faq({ t }) {
   const f = t.faq
@@ -21,7 +22,7 @@ export default function Faq({ t }) {
                   {it.link && (
                     <>
                       {' '}
-                      <a href={it.link.href}>{it.link.text}</a>.
+                      <a href={it.link.whatsapp ? whatsappLink(t) : it.link.href}>{it.link.text}</a>.
                     </>
                   )}
                 </p>

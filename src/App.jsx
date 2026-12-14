@@ -3,14 +3,13 @@ import { T } from './data/content.js'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
 import VideoIntro from './components/VideoIntro.jsx'
-import WhoFor from './components/WhoFor.jsx'
 import ForYou from './components/ForYou.jsx'
 import Learn from './components/Learn.jsx'
 import After from './components/After.jsx'
 import About from './components/About.jsx'
 import StickyCta from './components/StickyCta.jsx'
 import Details from './components/Details.jsx'
-import Results from './components/Results.jsx'
+import Results, { FeaturedQuote } from './components/Results.jsx'
 import Apply from './components/Apply.jsx'
 import Faq from './components/Faq.jsx'
 import Footer from './components/Footer.jsx'
@@ -96,8 +95,8 @@ export default function App() {
       ) : (
       <main>
         <Hero t={t} />
+        <FeaturedQuote t={t} />
         <VideoIntro t={t} />
-        <WhoFor t={t} />
         <ForYou t={t} />
         <Learn t={t} />
         <After t={t} />

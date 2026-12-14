@@ -67,19 +67,25 @@ export const T = {
     nav: { forYou: 'Is it for you?', learn: 'What you’ll learn', about: 'About', results: 'Results', apply: 'Apply now', aria: 'Sections' },
     hero: {
       badge: 'WORKSHOP | AI FOR LEADERS',
-      t1: 'Feel left behind? Others are keeping up and building AI into their work, and you’re not.', t2: 'You’re in the right place.',
-      sub: 'A hands-on workshop for leaders, managers, business owners and CEOs. You learn to use AI well in your daily work, and you leave with automations that take repetitive tasks off your plate.',
+      t1: 'A new AI tool every day and no idea where to start?', t2: 'In two days, you’ll know what really makes a difference in your work, and get ahead of everyone around you.',
+      sub: 'A hands-on workshop for leaders, managers, business owners and CEOs, where you learn to use AI well in your daily work.',
       cta: 'Apply for a seat',
+      ask: 'Contact us on WhatsApp',
+      // Ready message filled in when a visitor opens WhatsApp from the site.
+      waMessage: 'Hi 👋\nI’m interested in the AI for Leaders workshop, and I’d like to know how I can get more out of AI in my work and improve how I manage and make decisions.\nCould you share the workshop details and how to sign up?',
+      // Built from WORKSHOP and details.info (see src/lib/workshop-facts.js), so dates, place and seats stay in sync.
+      facts: {
+        days: (days, month) => `${days.join(' & ')} ${month}`,
+        place: (format, place) => `${format} in ${place}`,
+        seats: (n) => `Only ${n} seats`,
+        refund: 'Full refund',
+      },
       photoAlt: 'Portrait of Youssef Guba',
     },
     video: {
       badge: 'WATCH', title: 'Want to know more about the workshop?',
       sub: 'Watch this short video. I walk you through what we’ll cover and who it’s for.',
       cta: 'See what you’ll learn', aria: 'Workshop intro video', placeholder: 'Intro video coming soon',
-    },
-    who: {
-      badge: 'WHO IT’S FOR', title: 'Who learns AI?',
-      body: 'The person who wants more time in their day, wants to stop doing the same routine tasks over and over, and wants to get more done every day.',
     },
     forYou: {
       badge: 'IS IT FOR YOU?', title: 'This workshop is for you if:',
@@ -94,14 +100,10 @@ export const T = {
     learn: {
       badge: 'WHAT YOU’LL LEARN', title: 'What will you learn in the course?',
       items: [
-        'Which tools are the right fit for you.',
-        'How to connect AI to your work safely.',
         'How to make AI handle the repetitive tasks that eat your day.',
-        'How to use AI tools like a professional engineer.',
-        'The most common AI terms you see and hear every day, and what they actually mean.',
-        'The difference between the tools, and which tool fits which kind of work.',
-        'How to build websites and apps the right way, true to your brand and free of AI slop.',
         'How to schedule recurring tasks in your work so they run even while you’re away or asleep.',
+        'How to connect AI to your work safely.',
+        'The difference between the tools, and which tool fits which kind of work.',
         'More about Claude and Codex, and how to use them properly in your work.',
         'How to build an app and a website for your business with Vibe Coding.',
       ],
@@ -194,7 +196,7 @@ export const T = {
         { q: 'Is there a guarantee on the session?', a: 'There’s a full refund guarantee if you don’t benefit from the workshop.' },
         { q: 'Is there a certificate of attendance?', a: 'The workshop doesn’t come with an accredited certificate, but what you’ll learn inside it is hands-on experience from more than 8 years in software.' },
         { q: 'What if I need to cancel or get a refund?', a: 'Full refund up to 48 hours before the start; after that you can transfer your ticket to a suitable person. And if you attend and don’t benefit, request a refund within 48 hours.', link: { text: 'Dates and steps', href: '/refund' } },
-        { q: 'Have another question?', a: 'You can message me on', link: { text: 'WhatsApp', href: 'https://wa.me/201140141939' } },
+        { q: 'Have another question?', a: 'You can message me on', link: { text: 'WhatsApp', whatsapp: true } },
       ],
     },
     tst: {
@@ -202,7 +204,7 @@ export const T = {
       items: [
         { q: 'Not everyone who understands can explain, and not everyone who can explain gives everything they know with generosity and care. Youssef is one of the few who does both. May God bless his knowledge and his work.', n: 'Ahmed El-Hagry', r: 'Managing Director @ Overseas Gas', img: '/testimonials/ahmed-elhagry.webp', url: 'https://www.linkedin.com/company/69194285/' },
         { q: 'I can say with full confidence that Youssef is excellent at what he does. He knows his field really well and knows how to teach and guide people. His experience shows in how he explains: he makes even the hardest topics simple and gets the details across clearly. What I liked most is that he never holds back information, and he’s always ready to share as much of his experience as he can, give advice and help.', n: 'Ahmad Elesily', r: 'Software Engineer', img: '/testimonials/ahmad-elesily.webp' },
-        { q: 'Youssef is one of the sharpest people I’ve met in software, and he has a simple way of getting ideas across. The way I work with AI improved a lot after just one session with him, and, thank God, I now get better results for my company.', n: 'Mahmoud Lashin', r: 'Co-Founder @ JMS', img: '/testimonials/mahmoud-lashin.webp' },
+        { q: 'Youssef is one of the sharpest people I’ve met in software, and he has a simple way of getting ideas across. The way I work with AI improved a lot after just one session with him, and, thank God, I now get better results for my company.', n: 'Mahmoud Lashin', r: 'Co-Founder @ JMS', img: '/testimonials/mahmoud-lashin.webp', featured: true },
       ],
     },
     apply: {
@@ -215,10 +217,10 @@ export const T = {
       sub: 'It takes about 2 minutes. I read every application myself and reply on WhatsApp.',
       back: 'Back to the workshop', optional: 'Optional', pageTitle: 'Apply · AI for Leaders Workshop',
       summary: { price: 'Price', dates: 'Dates', place: 'Location', refund: 'Refund', refundText: 'Full refund up to 48 hours before the start, or if you attend and don’t benefit.', refundLink: 'Read the policy' },
-      groups: { you: 'About you', work: 'Your work', ai: 'You and AI', more: 'Almost done', pay: 'Pay and attach the receipt', payFree: 'Payment' },
+      groups: { you: 'About you', work: 'Your work', ai: 'You and AI', more: 'Almost done', pay: 'Pay now (optional)', payFree: 'Payment' },
       promo: { label: 'Promo code', ph: 'CODE', apply: 'Apply', checking: 'Checking…', remove: 'Remove', newPrice: 'New price:', amount: (n) => `${n} EGP`, free: 'Your code covers the full price. There’s nothing to pay and no screenshot to attach.' },
       pay: {
-        intro: (amount) => `Send ${amount} EGP with InstaPay, then attach a screenshot of the successful transfer.`,
+        intro: (amount) => `Want to lock in your seat now? Send ${amount} EGP with InstaPay and attach a screenshot of the transfer. Not ready to pay yet? Just send the form and I’ll message you the payment details on WhatsApp.`,
         open: 'Pay with InstaPay', user: 'InstaPay address', copy: 'Copy', copied: 'Copied',
         proof: 'Payment screenshot', choose: 'Choose an image', change: 'Change image', remove: 'Remove',
         hint: 'JPG, PNG or WebP, up to 5 MB.',
@@ -233,13 +235,14 @@ export const T = {
         pain_point: { label: 'Which task eats most of your time that you want AI to take over? This helps me give you the best learning experience.', ph: 'e.g. Replying to client emails and building the weekly sales report' },
         source: { label: 'How did you hear about the workshop?', options: { linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', friend: 'A friend or colleague', other: 'Other' } },
       },
-      errors: { required: 'Please fill this in', email: 'Enter a valid email', phone: 'Enter a valid phone number', choose: 'Pick one', short: 'Tell me a bit more', proof: 'Attach a screenshot of your payment', proofType: 'Use a JPG, PNG or WebP image', proofSize: 'The image must be 5 MB or smaller' },
+      errors: { required: 'Please fill this in', email: 'Enter a valid email', phone: 'Enter a valid phone number', choose: 'Pick one', short: 'Tell me a bit more', proofType: 'Use a JPG, PNG or WebP image', proofSize: 'The image must be 5 MB or smaller' },
       submit: 'Send application', sending: 'Sending…',
       failed: 'Something went wrong and your application wasn’t sent. Please try again.',
       privacy: 'Your details are only used to contact you about this workshop.',
       done: {
         badge: 'RECEIVED', title: (n) => `Thanks, ${n}!`,
-        body: 'Your application and payment receipt are in. I’ll check the transfer and reach out on WhatsApp soon to confirm your seat.',
+        body: 'Your application is in. I’ll message you on WhatsApp to confirm your seat and send you the payment details.',
+        bodyPaid: 'Your application and payment receipt are in. I’ll check the transfer and reach out on WhatsApp soon to confirm your seat.',
         bodyFree: 'Your application is in, and your code covers the full price. I’ll reach out on WhatsApp soon to confirm your seat.',
         cta: 'Back to the workshop',
       },
@@ -251,19 +254,25 @@ export const T = {
     nav: { forYou: 'ليك ولا لأ؟', learn: 'هتتعلم إيه', about: 'مين أنا', results: 'النتائج', apply: 'قدّم دلوقتي', aria: 'الأقسام' },
     hero: {
       badge: 'ورشة | AI للقادة',
-      t1: 'حاسس إنك متأخر؟ والناس بتواكب التطور وقادرة تدمج الـ AI في شغلها وانت لأ،', t2: 'بنوعدك إنك مش بس هتواكب التطور بل هتسبق اللي حواليك.',
-      sub: 'ورشة عملية للقادة والمديرين وأصحاب البيزنس والـ CEOs. هتتعلم تستخدم الـ AI صح في شغلك اليومي، وهتخرج بـ automations بتشيل عنك المهام المتكررة.',
+      t1: 'كل يوم أداة AI جديدة ومش عارف تبدأ منين؟', t2: 'في يومين هتعرف إيه اللي يفرق في شغلك بجد، وتسبق اللي حواليك.',
+      sub: 'ورشة عملية للقادة والمديرين وأصحاب البيزنس والـ CEOs، هتتعلم فيها تستخدم الـ AI صح في شغلك اليومي.',
       cta: 'احجز مكانك',
+      ask: 'تواصل معنا على الواتساب',
+      // Ready message filled in when a visitor opens WhatsApp from the site.
+      waMessage: 'أهلًا 👋\nأنا مهتم بورشة AI for Leaders، وحابب أعرف إزاي أقدر أستفيد من الـ AI بشكل أكبر في شغلي وأطوّر طريقة إدارتي واتخاذ قراراتي.\nممكن أعرف تفاصيل الورشة وطريقة الاشتراك؟',
+      // Built from WORKSHOP and details.info (see src/lib/workshop-facts.js), so dates, place and seats stay in sync.
+      facts: {
+        days: (days, month) => `${days.join(' و')} ${month}`,
+        place: (format, place) => `${format} في ${place}`,
+        seats: (n) => `${n} مقعد بس`,
+        refund: 'استرداد كامل',
+      },
       photoAlt: 'صورة يوسف جوبا',
     },
     video: {
       badge: 'شوف الفيديو', title: 'لو حابب تعرف أكتر عن الورشة',
       sub: 'اتفرج على الفيديو القصير ده. هشرحلك هنتعلم إيه في الورشة ومين اللي هيستفيد منها.',
       cta: 'شوف هتتعلم إيه', aria: 'فيديو تعريفي بالورشة', placeholder: 'الفيديو التعريفي قريب',
-    },
-    who: {
-      badge: 'لمين؟', title: 'مين بيتعلم AI؟',
-      body: 'الشخص اللي عايز يكسب وقت زيادة في يومه، ويوفّر على نفسه الأعمال الروتينية المتكررة، ويبقى مُنتج أكتر في يومه.',
     },
     forYou: {
       badge: 'ليك ولا لأ؟', title: 'ورشة العمل دي ليك لو:',
@@ -278,14 +287,10 @@ export const T = {
     learn: {
       badge: 'المحتوى', title: 'هتتعلم إيه في الورشة؟',
       items: [
-        'هتتعلم إيه الأدوات المناسبة ليك.',
-        'هتتعلم أكتر إزاي تربط الـ AI بشغلك بشكل آمن.',
         'هتتعلم إزاي تخلّي الـ AI يعمل المهام المتكررة اللي بتاكل يومك.',
-        'هتتعلم إزاي تستخدم الـ AI tools زي المهندس المحترف.',
-        'هتتعلم أكتر عن أشهر المصطلحات اللي بتقابلها وبتسمعها كل يوم ومش عارف معناها.',
-        'هتتعلم الفرق ما بين كل الأدوات، وكل أداة مناسبة لأنهي نوع من الشغل.',
-        'هتتعلم إزاي تبني مواقع وتطبيقات بالشكل المظبوط ومناسبة للهوية بتاعتك، بعيد عن الـ AI Slop.',
         'هتتعلم إزاي تجدول مهام متكررة في شغلك حتى وانت مش موجود ونايم.',
+        'هتتعلم أكتر إزاي تربط الـ AI بشغلك بشكل آمن.',
+        'هتتعلم الفرق ما بين كل الأدوات، وكل أداة مناسبة لأنهي نوع من الشغل.',
         'هتتعلم أكتر عن Claude و Codex وإزاي تستخدمهم في شغلك بشكل سليم.',
         'هتتعلم إزاي تبني تطبيق وموقع لشغلك بالـ Vibe Coding.',
       ],
@@ -378,7 +383,7 @@ export const T = {
         { q: 'هل في ضمان على السيشن؟', a: 'في ضمان استرداد كامل في حالة عدم الاستفادة من الوركشوب' },
         { q: 'هل في شهادة على حضور السيشن؟', a: 'الوركشوب مش بيكون ليها شهادة مُعتمدة لكن اللي هتدرسه جواها خبرة عملية من واقع خبرة اكثر من ٨ سنوات في البرمجيات' },
         { q: 'لو محتاج ألغي أو أسترد فلوسي؟', a: 'استرداد كامل لحد 48 ساعة قبل البداية؛ بعدها ممكن تنقل التذكرة لشخص مناسب. ولو حضرت وما استفدتش، اطلب الاسترداد خلال 48 ساعة.', link: { text: 'المواعيد والخطوات', href: '/refund' } },
-        { q: 'لو عندك سؤال تاني؟', a: 'تقدر تبعتلي على', link: { text: 'الواتساب', href: 'https://wa.me/201140141939' } },
+        { q: 'لو عندك سؤال تاني؟', a: 'تقدر تبعتلي على', link: { text: 'الواتساب', whatsapp: true } },
       ],
     },
     tst: {
@@ -386,7 +391,7 @@ export const T = {
       items: [
         { q: 'مش كل الفاهمين بيعرفوا يشرحوا، ومش كل اللي بيعرفوا يشرحوا بيدّوا كل اللي عندهم بحب. يوسف من القليلين اللي بيعملوا الاتنين. ربنا يبارك له في علمه وشغله.', n: 'أحمد الحجري', r: 'Managing Director @ Overseas Gas', img: '/testimonials/ahmed-elhagry.webp', url: 'https://www.linkedin.com/company/69194285/' },
         { q: 'أقدر أقول بكل ثقة إن يوسف شاطر جدًا في شغله، وفاهم مجاله كويس أوي، وبيعرف يعلّم ويوجّه اللي قدامه. خبرته بتبان في طريقة شرحه، حتى أصعب الحاجات بيعرف يبسّطها ويوصّل تفاصيلها بوضوح. وأكتر حاجة عجبتني فيه إنه مبيبخلش عليك بمعلومة، ودايمًا مستعد يشاركك من خبرته على قد ما يقدر وينصحك ويساعدك.', n: 'أحمد العسيلي', r: 'Software Engineer', img: '/testimonials/ahmad-elesily.webp' },
-        { q: 'يوسف من أشطر الناس اللي قابلتها في الـ Software، وعنده طريقة بسيطة لتوصيل المعلومة، طريقتي وتعاملي مع الـ AI اتحسنوا بشكل كبير بعد سيشن واحدة معاه، وبقيت بفضل الله بطلّع نتائج أفضل للشركة عندي.', n: 'محمود لاشين', r: 'Co-Founder @ JMS', img: '/testimonials/mahmoud-lashin.webp' },
+        { q: 'يوسف من أشطر الناس اللي قابلتها في الـ Software، وعنده طريقة بسيطة لتوصيل المعلومة، طريقتي وتعاملي مع الـ AI اتحسنوا بشكل كبير بعد سيشن واحدة معاه، وبقيت بفضل الله بطلّع نتائج أفضل للشركة عندي.', n: 'محمود لاشين', r: 'Co-Founder @ JMS', img: '/testimonials/mahmoud-lashin.webp', featured: true },
       ],
     },
     apply: {
@@ -398,10 +403,10 @@ export const T = {
       badge: 'التقديم', title: 'قدّم على مقعد',
       back: 'ارجع لصفحة الورشة', optional: 'اختياري', pageTitle: 'التقديم · ورشة AI for Leaders',
       summary: { price: 'السعر', dates: 'المواعيد', place: 'المكان', refund: 'الاسترداد', refundText: 'استرداد كامل لحد 48 ساعة قبل البداية، أو لو حضرت وما استفدتش.', refundLink: 'اقرا السياسة' },
-      groups: { you: 'عنك', work: 'شغلك', ai: 'انت والـ AI', more: 'خلاص قربنا', pay: 'ادفع وارفع صورة التحويل', payFree: 'الدفع' },
+      groups: { you: 'عنك', work: 'شغلك', ai: 'انت والـ AI', more: 'خلاص قربنا', pay: 'ادفع دلوقتي (اختياري)', payFree: 'الدفع' },
       promo: { label: 'كود الخصم', ph: 'CODE', apply: 'تطبيق', checking: 'بنتأكد…', remove: 'شيل', newPrice: 'السعر الجديد:', amount: (n) => `${n} جنيه`, free: 'الكود بتاعك مغطي السعر كله. مش محتاج تدفع حاجة ولا ترفع صورة تحويل.' },
       pay: {
-        intro: (amount) => `حوّل ${amount} جنيه على InstaPay، وبعدين ارفع سكرين شوت للتحويل الناجح.`,
+        intro: (amount) => `لو عايز تأكد مقعدك من دلوقتي، حوّل ${amount} جنيه على InstaPay وارفع سكرين شوت للتحويل. مش جاهز تدفع دلوقتي؟ ابعت الطلب وأنا هبعتلك تفاصيل الدفع على واتساب.`,
         open: 'ادفع بـ InstaPay', user: 'عنوان InstaPay', copy: 'نسخ', copied: 'اتنسخ',
         proof: 'صورة التحويل', choose: 'اختار صورة', change: 'غيّر الصورة', remove: 'شيل',
         hint: 'JPG أو PNG أو WebP، لحد 5 ميجا.',
@@ -416,13 +421,14 @@ export const T = {
         pain_point: { label: 'إيه المهمة اللي بتاخد أغلب وقتك وعايز الـ AI يشيلها عنك، عشان نوفّرلك أفضل تجربة تعلّم؟', ph: 'مثلًا: الرد على إيميلات العملاء وتجهيز تقرير المبيعات كل أسبوع' },
         source: { label: 'عرفت الورشة منين؟', options: { linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', friend: 'صاحب أو زميل', other: 'مكان تاني' } },
       },
-      errors: { required: 'الخانة دي مطلوبة', email: 'اكتب إيميل صحيح', phone: 'اكتب رقم موبايل صحيح', choose: 'اختار واحدة', short: 'اكتب تفاصيل أكتر شوية', proof: 'ارفع صورة التحويل', proofType: 'استخدم صورة JPG أو PNG أو WebP', proofSize: 'الصورة لازم تكون 5 ميجا أو أقل' },
+      errors: { required: 'الخانة دي مطلوبة', email: 'اكتب إيميل صحيح', phone: 'اكتب رقم موبايل صحيح', choose: 'اختار واحدة', short: 'اكتب تفاصيل أكتر شوية', proofType: 'استخدم صورة JPG أو PNG أو WebP', proofSize: 'الصورة لازم تكون 5 ميجا أو أقل' },
       submit: 'ابعت الطلب', sending: 'بيتبعت…',
       failed: 'حصلت مشكلة والطلب ماتبعتش. جرّب تاني.',
       privacy: 'بياناتك هتستخدم بس عشان أتواصل معاك بخصوص الورشة.',
       done: {
         badge: 'وصلني', title: (n) => `شكرًا يا ${n}!`,
-        body: 'طلبك وصورة التحويل وصلوني. هراجع التحويل وهكلمك على واتساب قريب عشان نأكد مقعدك.',
+        body: 'وصلني طلبك. هكلمك على واتساب أأكد مقعدك وأبعتلك تفاصيل الدفع.',
+        bodyPaid: 'طلبك وصورة التحويل وصلوني. هراجع التحويل وهكلمك على واتساب قريب عشان نأكد مقعدك.',
         bodyFree: 'طلبك وصلني، والكود بتاعك مغطي السعر كله. هكلمك على واتساب قريب عشان نأكد مقعدك.',
         cta: 'ارجع لصفحة الورشة',
       },

@@ -16,7 +16,7 @@ const EMPTY = {
 const GROUPS = [
   { key: 'you', fields: [{ name: 'full_name', auto: 'name' }, { name: 'phone', type: 'tel', auto: 'tel', ltr: true }, { name: 'email', type: 'email', auto: 'email', ltr: true }] },
   { key: 'work', fields: [{ name: 'job_title', auto: 'organization-title' }, { name: 'company', auto: 'organization' }] },
-  { key: 'ai', fields: [{ name: 'ai_experience', choice: true }, { name: 'pain_point', area: true }] },
+  { key: 'ai', fields: [{ name: 'ai_experience', choice: true }, { name: 'pain_point', area: true, optional: true }] },
   { key: 'more', fields: [{ name: 'source', choice: true, optional: true }] },
 ]
 const ORDER = [...GROUPS.flatMap((g) => g.fields.map((f) => f.name)), 'promo_code', 'payment_proof']
@@ -24,10 +24,10 @@ const ORDER = [...GROUPS.flatMap((g) => g.fields.map((f) => f.name)), 'promo_cod
 // Arabic-Indic and Persian digits -> 0-9, so ٠١٠... phone numbers are accepted.
 const toLatinDigits = (s) => s.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 0xf))
 
+// Paying now is optional: a receipt is only checked when one is attached.
 function validate(v, e, proof, free) {
   const err = {}
-  if (free) { /* nothing to pay, so no receipt */ }
-  else if (!proof) err.payment_proof = e.proof
+  if (free || !proof) { /* nothing to check */ }
   else if (!PROOF_TYPES[proof.type]) err.payment_proof = e.proofType
   else if (proof.size > PROOF_MAX_BYTES) err.payment_proof = e.proofSize
   const need = (k, msg = e.required) => { if (!v[k].trim()) err[k] = msg }
@@ -40,8 +40,8 @@ function validate(v, e, proof, free) {
   else if (!/^\+?[0-9 -]{8,20}$/.test(phone)) err.phone = e.phone
   if (!v.email.trim()) err.email = e.required
   else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email.trim())) err.email = e.email
-  if (!v.pain_point.trim()) err.pain_point = e.required
-  else if (v.pain_point.trim().length < 5) err.pain_point = e.short
+  // Optional, but a couple of letters isn't an answer (the database wants 5+ characters).
+  if (v.pain_point.trim() && v.pain_point.trim().length < 5) err.pain_point = e.short
   if (v.full_name.trim() && v.full_name.trim().length < 2) err.full_name = e.required
   return err
 }
@@ -55,7 +55,8 @@ function currentPrice() {
   return earlySeats - booked > 0 ? earlyPrice : price
 }
 
-// Promo code, InstaPay link + address, then the receipt screenshot upload.
+// Optional "pay now" block: promo code, InstaPay link + address, then the receipt screenshot.
+// Applicants can skip it and get the payment details on WhatsApp.
 // When a code brings the total to 0 there is nothing to pay or attach.
 function PaymentGroup({ f, n, lang, promo, price, total, proof, error, onPick }) {
   const p = f.pay
@@ -259,7 +260,7 @@ export default function ApplyPage({ t, lang }) {
           return
         }
       }
-      const payment_proof = free ? null : await uploadPaymentProof(proof)
+      const payment_proof = free || !proof ? null : await uploadPaymentProof(proof)
       await submitApplication({
         full_name: clean(values.full_name),
         phone: toLatinDigits(values.phone).trim(),
@@ -267,7 +268,7 @@ export default function ApplyPage({ t, lang }) {
         job_title: clean(values.job_title),
         company: clean(values.company),
         ai_experience: values.ai_experience,
-        pain_point: clean(values.pain_point),
+        pain_point: clean(values.pain_point) || null,
         source: values.source || null,
         lang,
         visit_id: getVisitId(),
@@ -294,7 +295,7 @@ export default function ApplyPage({ t, lang }) {
             <span className="form-done__icon"><Check size={28} /></span>
             <Badge>{f.done.badge}</Badge>
             <h1 className="sec-title">{f.done.title(submittedName || '')}</h1>
-            <p className="lead">{free ? f.done.bodyFree : f.done.body}</p>
+            <p className="lead">{free ? f.done.bodyFree : proof ? f.done.bodyPaid : f.done.body}</p>
             <a className="btn btn--primary" href="/">{f.done.cta}</a>
           </div>
         </div>
@@ -415,6 +416,9 @@ export default function ApplyPage({ t, lang }) {
 
           <div className="form__footer">
             {state === 'failed' && <p className="form__failed" role="alert">{f.failed}</p>}
+            <p className="form__refund">
+              <Check size={18} /> <span>{f.summary.refundText}</span>
+            </p>
             <button type="submit" className="btn btn--primary btn--lg form__submit" disabled={state === 'sending'}>
               {state === 'sending' ? f.sending : f.submit}
             </button>
