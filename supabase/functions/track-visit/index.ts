@@ -43,6 +43,24 @@ function sectionsMap(v: unknown) {
   return out;
 }
 
+// What the visitor typed into the apply form. Only known fields, trimmed and capped.
+const DRAFT_FIELDS: Record<string, number> = {
+  full_name: 120, phone: 40, email: 200, job_title: 120, company: 160,
+  ai_experience: 20, pain_point: 1000, source: 20, promo_code: 40, last_field: 40,
+};
+function formDraft(v: unknown) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Record<string, string> = {};
+  for (const [k, max] of Object.entries(DRAFT_FIELDS)) {
+    const x = (v as Record<string, unknown>)[k];
+    if (typeof x === "string" && x.trim()) out[k] = x.trim().slice(0, max);
+  }
+  if (!Object.keys(out).some((k) => k !== "last_field")) return null;
+  const at = date((v as Record<string, unknown>).updated_at);
+  if (at) out.updated_at = at;
+  return out;
+}
+
 function clientIp(req: Request) {
   const h = req.headers;
   return (
@@ -128,6 +146,9 @@ Deno.serve(async (req) => {
     form_started: bool(b.form_started) ?? false,
     form_submitted: bool(b.form_submitted) ?? false,
   };
+  // Only sent once they type something; leave the column alone otherwise.
+  const draft = formDraft(b.form_draft);
+  if (draft) (row as Record<string, unknown>).form_draft = draft;
 
   const res = await fetch(`${SUPABASE_URL}/rest/v1/visits?on_conflict=id`, {
     method: "POST",

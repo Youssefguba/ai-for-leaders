@@ -15,7 +15,7 @@ const VISIT_COLS =
   'id, visitor_id, visit_number, created_at, started_at, last_seen_at, is_bot, country, timezone, device_type, os, browser, ' +
   'language, site_lang, referrer, landing_path, utm_source, utm_medium, utm_campaign, utm_content, utm_term, ' +
   'duration_ms, active_ms, max_scroll_pct, pages, sections, clicks, apply_clicked, apply_clicks, first_apply_source, ' +
-  'form_started, form_submitted, screen_w'
+  'form_started, form_submitted, form_draft, screen_w'
 
 async function fetchAll(table, cols, orderCol) {
   const out = []

@@ -216,7 +216,7 @@ export const T = {
       badge: 'APPLICATION', title: 'Apply for a seat',
       sub: 'It takes about 2 minutes. I read every application myself and reply on WhatsApp.',
       back: 'Back to the workshop', optional: 'Optional', pageTitle: 'Apply · AI for Leaders Workshop',
-      summary: { price: 'Price', dates: 'Dates', place: 'Location', refund: 'Refund', refundText: 'Full refund up to 48 hours before the start, or if you attend and don’t benefit.', refundLink: 'Read the policy' },
+      summary: { price: 'Price', dates: 'Dates', place: 'Location', refund: 'Refund', refundText: 'Full refund if you attend and don’t benefit.', refundLink: 'Read the policy' },
       groups: { you: 'About you', work: 'Your work', ai: 'You and AI', more: 'Almost done', pay: 'Pay now (optional)', payFree: 'Payment' },
       promo: { label: 'Promo code', ph: 'CODE', apply: 'Apply', checking: 'Checking…', remove: 'Remove', newPrice: 'New price:', amount: (n) => `${n} EGP`, free: 'Your code covers the full price. There’s nothing to pay and no screenshot to attach.' },
       pay: {
@@ -404,7 +404,7 @@ export const T = {
     form: {
       badge: 'التقديم', title: 'قدّم على مقعد',
       back: 'ارجع لصفحة الورشة', optional: 'اختياري', pageTitle: 'التقديم · ورشة AI for Leaders',
-      summary: { price: 'السعر', dates: 'المواعيد', place: 'المكان', refund: 'الاسترداد', refundText: 'استرداد كامل لحد 48 ساعة قبل البداية، أو لو حضرت وما استفدتش.', refundLink: 'اقرا السياسة' },
+      summary: { price: 'السعر', dates: 'المواعيد', place: 'المكان', refund: 'الاسترداد', refundText: 'استرداد كامل لو حضرت وما استفدتش.', refundLink: 'اقرا السياسة' },
       groups: { you: 'عنك', work: 'شغلك', ai: 'انت والـ AI', more: 'خلاص قربنا', pay: 'ادفع دلوقتي (اختياري)', payFree: 'الدفع' },
       promo: { label: 'كود الخصم', ph: 'CODE', apply: 'تطبيق', checking: 'بنتأكد…', remove: 'شيل', newPrice: 'السعر الجديد:', amount: (n) => `${n} جنيه`, free: 'الكود بتاعك مغطي السعر كله. مش محتاج تدفع حاجة ولا ترفع صورة تحويل.' },
       pay: {

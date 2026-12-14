@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Badge from './Badge.jsx'
 import { ArrowUpRight, Check } from './Icons.jsx'
 import { submitApplication, uploadPaymentProof, PROOF_TYPES, PROOF_MAX_BYTES } from '../lib/applications.js'
-import { getVisitId, markFormSubmitted } from '../lib/tracker.js'
+import { getVisitId, markFormSubmitted, setFormDraft } from '../lib/tracker.js'
 import { WORKSHOP } from '../data/content.js'
 import { discountedPrice, discountLabel, forgetPromoCode } from '../lib/promo-codes.js'
 import PromoField, { usePromo } from './promo-field.jsx'
@@ -220,12 +220,20 @@ export default function ApplyPage({ t, lang }) {
   const [submittedName, setSubmittedName] = useState('')
   const honeypot = useRef(null)
   const formRef = useRef(null)
+  const lastField = useRef(null)
+
+  // Keep what's been typed with the visit, so unfinished applications show up in the dashboard.
+  useEffect(() => {
+    if (state === 'done') return
+    setFormDraft({ ...values, promo_code: promo.code }, lastField.current)
+  }, [values, promo.code, state])
 
   useEffect(() => {
     document.title = f.pageTitle
   }, [f.pageTitle])
 
   const set = (name, value) => {
+    lastField.current = name
     setValues((v) => ({ ...v, [name]: value }))
     if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }))
   }

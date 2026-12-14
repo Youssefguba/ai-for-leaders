@@ -7,6 +7,7 @@ import Marketing from './pages/Marketing.jsx'
 import Reports from './pages/Reports.jsx'
 import Registrations from './pages/Registrations.jsx'
 import PromoCodes from './pages/promo-admin-panel.jsx'
+import Unfinished, { unfinished } from './pages/Unfinished.jsx'
 
 export default function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
@@ -68,6 +69,7 @@ function Login() {
 const NAV = [
   { id: 'home', label: 'Home', icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
   { id: 'registrations', label: 'Registrations', icon: 'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0M12 3a4 4 0 1 1 0 8' },
+  { id: 'unfinished', label: 'Unfinished', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z' },
   { id: 'promo-codes', label: 'Promo codes', icon: 'M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.5 7.5h.01' },
   { id: 'analytics', label: 'Analytics', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { id: 'marketing', label: 'Marketing', icon: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14' },
@@ -133,8 +135,9 @@ function Shell({ session }) {
     return { all: data, range, compare: compare && preset !== 'all', cur: pick(range), prev: pick(range.prev), updateApp, addApp }
   }, [data, preset, compare, updateApp, addApp])
 
-  const Page = { home: Home, registrations: Registrations, 'promo-codes': PromoCodes, analytics: Analytics, marketing: Marketing, reports: Reports }[route.page]
-  const showRange = !['registrations', 'promo-codes'].includes(route.page)
+  const Page = { home: Home, registrations: Registrations, unfinished: Unfinished, 'promo-codes': PromoCodes, analytics: Analytics, marketing: Marketing, reports: Reports }[route.page]
+  const showRange = !['registrations', 'unfinished', 'promo-codes'].includes(route.page)
+  const unfinishedCount = useMemo(() => (data ? unfinished(data.visits, data.apps).length : 0), [data])
 
   return (
     <div className="shell">
@@ -146,6 +149,7 @@ function Shell({ session }) {
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={n.icon} /></svg>
               {n.label}
               {n.id === 'registrations' && data && <span className="nav-count">{data.apps.filter((a) => a.status === 'not_called').length || ''}</span>}
+              {n.id === 'unfinished' && <span className="nav-count">{unfinishedCount || ''}</span>}
             </a>
           ))}
         </nav>

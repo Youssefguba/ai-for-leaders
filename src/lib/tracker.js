@@ -239,6 +239,11 @@ function onClick(e) {
   if (apply || kind === 'outbound') send() // the page is about to change
 }
 
+// Form fields lose focus -> store what's been typed right away, so it isn't lost if they leave.
+function onFocusOut(e) {
+  if (dirty && visit.form_draft && e.target.closest?.('form')) send()
+}
+
 function onFocusIn(e) {
   if (!visit.form_started && e.target.closest?.('form')) {
     visit.form_started = true
@@ -263,6 +268,7 @@ export function startTracking() {
   setInterval(tick, TICK_MS)
   document.addEventListener('click', onClick, true)
   document.addEventListener('focusin', onFocusIn, true)
+  document.addEventListener('focusout', onFocusOut, true)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') send()
     else lastTick = Date.now()
@@ -272,6 +278,22 @@ export function startTracking() {
 }
 
 export const getVisitId = () => visit?.id ?? null
+
+// What the visitor has typed into the apply form so far, kept even if they never send it.
+// Sent with the visit (every 15s, when a field loses focus and when the page closes).
+export function setFormDraft(fields, lastField) {
+  if (!visit) return
+  const draft = {}
+  for (const [k, v] of Object.entries(fields)) {
+    if (typeof v === 'string' && v.trim()) draft[k] = v.trim().slice(0, 1000)
+  }
+  if (!Object.keys(draft).length) return
+  const before = JSON.stringify({ ...visit.form_draft, updated_at: undefined, last_field: undefined })
+  if (before === JSON.stringify({ ...draft, updated_at: undefined, last_field: undefined })) return
+  visit.form_draft = { ...draft, last_field: lastField ?? null, updated_at: nowIso() }
+  dirty = true
+  save()
+}
 
 // `lead` carries what this seat is paid at, for conversion value in Google Ads / GA4.
 export function markFormSubmitted(lead = {}) {

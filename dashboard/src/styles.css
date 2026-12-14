@@ -397,3 +397,18 @@ tbody tr.static { cursor: default; }
 .vip { margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 600; }
 .fee-form { margin: 0 0 4px; align-items: end; }
 .promo-form .fee-vip { min-height: 42px; }
+
+/* ---------------------------------------------------------------- Unfinished applications */
+.stats--3 { grid-template-columns: repeat(3, 1fr); }
+.stats--3 .stat { cursor: default; }
+.toolbar .toggle { white-space: nowrap; }
+.wa-link { display: block; margin-top: 2px; color: #1fa855; font-weight: 600; text-decoration: none; }
+.wa-link:hover { text-decoration: underline; }
+.filled { display: inline-block; width: 56px; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; vertical-align: middle; }
+.filled span { display: block; height: 100%; background: var(--gold); }
+tr.draft-detail td { background: var(--raise); cursor: default; }
+.draft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 24px; margin: 4px 0; }
+.draft-grid .wide { grid-column: 1 / -1; }
+.draft-grid dt { font-size: 12px; color: var(--muted); }
+.draft-grid dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .stats--3 { grid-template-columns: 1fr; } .toolbar { flex-wrap: wrap; } }

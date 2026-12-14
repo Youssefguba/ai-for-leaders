@@ -66,6 +66,14 @@ export function demoData() {
       }
     }
   }
+  // Some people started the form and left: what they typed is kept on the visit.
+  visits.filter((v) => v.form_started && !v.form_submitted).forEach((v, i) => {
+    const steps = ['full_name', 'phone', 'email', 'job_title', 'company', 'ai_experience', 'pain_point']
+    const n = 1 + (i % steps.length)
+    const all = { full_name: pick(NAMES), phone: `010${String(10000000 + i * 7919).slice(0, 8)}`, email: `lead${i}@example.com`, job_title: pick(['CEO', 'Founder', 'Sales Manager']),
+      company: pick(['Nile Foods', 'Delta Tech', 'Cairo Retail']), ai_experience: pick(['never', 'tried', 'weekly']), pain_point: 'Following up on client emails every morning' }
+    v.form_draft = { ...Object.fromEntries(steps.slice(0, n).map((k) => [k, all[k]])), last_field: steps[n - 1], updated_at: v.last_seen_at }
+  })
   visits.sort((a, b) => new Date(a.started_at) - new Date(b.started_at))
   // A couple of people on the site right now.
   visits.at(-1).last_seen_at = new Date().toISOString()
