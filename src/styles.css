@@ -895,6 +895,12 @@ img.quote__avatar { object-fit: cover; }
 /* Apply form: InstaPay payment + receipt upload */
 .pay { display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 16px; border: 1px solid var(--border); background: var(--glow); }
 .pay__intro { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.pay__amount { font-weight: 700; color: var(--accent); white-space: nowrap; }
+/* "Not ready to pay?" stands out: paying now is optional. */
+.pay__skip {
+  margin: 0; padding-top: 14px; border-top: 1px solid var(--badge-bd);
+  font-size: 15px; line-height: 1.6; font-weight: 700; color: var(--accent);
+}
 .pay__row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .pay__link { gap: 6px; }
 .pay__user { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

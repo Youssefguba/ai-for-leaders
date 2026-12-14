@@ -220,7 +220,9 @@ export const T = {
       groups: { you: 'About you', work: 'Your work', ai: 'You and AI', more: 'Almost done', pay: 'Pay now (optional)', payFree: 'Payment' },
       promo: { label: 'Promo code', ph: 'CODE', apply: 'Apply', checking: 'Checking…', remove: 'Remove', newPrice: 'New price:', amount: (n) => `${n} EGP`, free: 'Your code covers the full price. There’s nothing to pay and no screenshot to attach.' },
       pay: {
-        intro: (amount) => `Want to lock in your seat now? Send ${amount} EGP with InstaPay and attach a screenshot of the transfer. Not ready to pay yet? Just send the form and I’ll message you the payment details on WhatsApp.`,
+        // Pay-now sentence with the amount highlighted, then the "not ready to pay" line on its own.
+        intro: { pre: 'Want to lock in your seat now? Send', amount: (n) => `${n} EGP`, post: 'with InstaPay and attach a screenshot of the transfer.' },
+        skip: 'Not ready to pay yet? Just send the form and I’ll message you the payment details on WhatsApp.',
         open: 'Pay with InstaPay', user: 'InstaPay address', copy: 'Copy', copied: 'Copied',
         proof: 'Payment screenshot', choose: 'Choose an image', change: 'Change image', remove: 'Remove',
         hint: 'JPG, PNG or WebP, up to 5 MB.',
@@ -406,7 +408,9 @@ export const T = {
       groups: { you: 'عنك', work: 'شغلك', ai: 'انت والـ AI', more: 'خلاص قربنا', pay: 'ادفع دلوقتي (اختياري)', payFree: 'الدفع' },
       promo: { label: 'كود الخصم', ph: 'CODE', apply: 'تطبيق', checking: 'بنتأكد…', remove: 'شيل', newPrice: 'السعر الجديد:', amount: (n) => `${n} جنيه`, free: 'الكود بتاعك مغطي السعر كله. مش محتاج تدفع حاجة ولا ترفع صورة تحويل.' },
       pay: {
-        intro: (amount) => `لو عايز تأكد مقعدك من دلوقتي، حوّل ${amount} جنيه على InstaPay وارفع سكرين شوت للتحويل. مش جاهز تدفع دلوقتي؟ ابعت الطلب وأنا هبعتلك تفاصيل الدفع على واتساب.`,
+        // Pay-now sentence with the amount highlighted, then the "not ready to pay" line on its own.
+        intro: { pre: 'لو عايز تأكد مقعدك من دلوقتي، حوّل', amount: (n) => `${n} جنيه`, post: 'على InstaPay وارفع سكرين شوت للتحويل.' },
+        skip: 'مش جاهز تدفع دلوقتي؟ ابعت الطلب وأنا هبعتلك تفاصيل الدفع على واتساب.',
         open: 'ادفع بـ InstaPay', user: 'عنوان InstaPay', copy: 'نسخ', copied: 'اتنسخ',
         proof: 'صورة التحويل', choose: 'اختار صورة', change: 'غيّر الصورة', remove: 'شيل',
         hint: 'JPG أو PNG أو WebP، لحد 5 ميجا.',

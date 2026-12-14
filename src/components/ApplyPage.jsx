@@ -89,7 +89,10 @@ function PaymentGroup({ f, n, lang, promo, price, total, proof, error, onPick })
       <PromoField t={f} lang={lang} state={promo} price={price} total={total} />
       {total === 0 ? <p className="pay pay__intro">{f.promo.free}</p> : (<>
       <div className="pay">
-        <p className="pay__intro">{p.intro(fmt(total))}</p>
+        <p className="pay__intro">
+          {p.intro.pre} <strong className="pay__amount">{p.intro.amount(fmt(total))}</strong> {p.intro.post}
+        </p>
+        <p className="pay__skip">{p.skip}</p>
         <div className="pay__row">
           <a className="btn btn--primary pay__link" href={WORKSHOP.instapayUrl} target="_blank" rel="noopener noreferrer">
             {p.open} <ArrowUpRight size={16} />
